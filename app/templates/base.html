@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}MyMind{% endblock %} · MyMind Web</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if session.get('user_id') %}
+<header class="topbar">
+  <strong>MyMind</strong>
+  <nav id="main-nav">
+    <a id="nav-calendar" href="{{ url_for('calendar_view') }}">Calendario</a>
+    <a id="nav-tasks" href="{{ url_for('tasks') }}">Tareas</a>
+    <a id="nav-journal" href="{{ url_for('journal') }}">Diario</a>
+    <a id="nav-mood" href="{{ url_for('mood') }}">Ánimo</a>
+    <a id="nav-timer" href="{{ url_for('timer') }}">Temporizador</a>
+  </nav>
+  <form method="post" action="{{ url_for('logout') }}" class="inline">
+    <span id="current-user">{{ session['username'] }}</span>
+    <button id="btn-logout" type="submit">Cerrar sesión</button>
+  </form>
+</header>
+{% endif %}
+<main>
+  {% set msgs = get_flashed_messages(with_categories=true) %}
+  {% set errors = [] %}{% set oks = [] %}
+  {% for cat, m in msgs %}{% if cat == 'error' %}{% set _ = errors.append(m) %}{% else %}{% set _ = oks.append(m) %}{% endif %}{% endfor %}
+  {% if errors %}<div id="msg-error" class="flash error" role="alert">{% for m in errors %}<p>{{ m }}</p>{% endfor %}</div>{% endif %}
+  {% if oks %}<div id="msg-success" class="flash ok" role="status">{% for m in oks %}<p>{{ m }}</p>{% endfor %}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

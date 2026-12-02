@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Temporizador{% endblock %}
+{% block content %}
+<h1 id="page-title">Temporizador de concentración</h1>
+<div class="card" id="timer-card">
+  <div class="row">
+    <div><label for="timer-minutes">Minutos (0-999)</label>
+      <input id="timer-minutes" type="text" inputmode="numeric" value="25" autocomplete="off"></div>
+    <div><label for="timer-seconds">Segundos (0-59)</label>
+      <input id="timer-seconds" type="text" inputmode="numeric" value="0" autocomplete="off"></div>
+  </div>
+  <p id="timer-display" class="big" aria-live="off">00:00</p>
+  <p>Estado: <strong id="timer-status" data-state="detenido">Detenido</strong></p>
+  <div class="row">
+    <button id="btn-timer-start" type="button">Iniciar</button>
+    <button id="btn-timer-pause" type="button">Pausar</button>
+    <button id="btn-timer-resume" type="button">Reanudar</button>
+    <button id="btn-timer-reset" type="button">Reiniciar</button>
+  </div>
+  <p id="timer-error" class="flash error" role="alert" hidden></p>
+  <p id="timer-notification" class="flash ok" role="status" hidden>¡Sesión terminada! Tómate un descanso.</p>
+</div>
+<script src="{{ url_for('static', filename='timer.js') }}"></script>
+{% endblock %}

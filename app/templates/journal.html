@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Diario{% endblock %}
+{% block content %}
+<h1 id="page-title">Diario</h1>
+<form id="journal-form" method="post" action="{{ url_for('journal') }}" novalidate class="card">
+  <input type="hidden" id="entry-id" name="entry_id" value="{{ form['id'] }}">
+  <p id="form-mode" class="muted">{{ 'Editando entrada' if form['id'] else 'Nueva entrada' }}</p>
+  <label for="entry-date">Fecha (AAAA-MM-DD)</label>
+  <input id="entry-date" name="entry_date" type="text" value="{{ form['date'] }}">
+  <label for="entry-title">Título</label>
+  <input id="entry-title" name="title" type="text" value="{{ form['title'] }}">
+  <label for="entry-content">Contenido</label>
+  <textarea id="entry-content" name="content" rows="6">{{ form['content'] }}</textarea>
+  <button id="btn-save-entry" type="submit">Guardar</button>
+  {% if form['id'] %}<a id="btn-cancel-edit" href="{{ url_for('journal') }}">Cancelar</a>{% endif %}
+</form>
+
+{% if entries is not none %}
+  {% if entries %}
+  <table id="journal-table">
+    <thead><tr><th>Fecha</th><th>Título</th></tr></thead>
+    <tbody>
+    {% for e in entries %}
+      <tr class="journal-row" data-entry-id="{{ e['id'] }}">
+        <td class="entry-date">{{ e['entry_date'] }}</td>
+        <td><a class="entry-link" href="{{ url_for('journal', edit=e['id']) }}">{{ e['title'] }}</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p id="journal-empty" class="muted">Aún no hay entradas.</p>
+  {% endif %}
+{% endif %}
+{% endblock %}

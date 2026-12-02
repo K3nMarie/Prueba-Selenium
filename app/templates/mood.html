@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Estado de ánimo{% endblock %}
+{% block content %}
+<h1 id="page-title">Estado de ánimo</h1>
+<form id="mood-form" method="post" action="{{ url_for('mood') }}" novalidate class="card">
+  <fieldset><legend>¿Cómo te sientes hoy?</legend>
+  {% for key, label in moods.items() %}
+    <label class="radio"><input type="radio" id="mood-{{ key }}" name="mood" value="{{ key }}"> {{ label }}</label>
+  {% endfor %}
+  </fieldset>
+  <button id="btn-save-mood" type="submit">Guardar</button>
+</form>
+
+{% if entries is not none %}
+  {% if entries %}
+  <table id="mood-table">
+    <thead><tr><th>Estado</th><th>Fecha y hora</th></tr></thead>
+    <tbody>
+    {% for e in entries %}
+      <tr class="mood-row" data-mood="{{ e['mood'] }}">
+        <td class="mood-label">{{ moods.get(e['mood'], e['mood']) }}</td>
+        <td class="mood-datetime">{{ e['mood_time'] }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p id="mood-empty" class="muted">Aún no hay registros.</p>
+  {% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Calendario{% endblock %}
+{% block content %}
+<h1 id="page-title">Calendario</h1>
+<form id="goto-form" method="get" action="{{ url_for('calendar_view') }}" novalidate class="card row">
+  <div><label for="goto-date">Ir a fecha (AAAA-MM-DD)</label>
+    <input id="goto-date" name="day" type="text"></div>
+  <button id="btn-goto" type="submit">Ir</button>
+</form>
+
+{% if load_ok %}
+<div class="month-nav">
+  {% if prev_key %}<a id="prev-month" href="{{ url_for('calendar_view', month=prev_key) }}">&laquo; Anterior</a>{% else %}<span></span>{% endif %}
+  <h2 id="month-title" data-month="{{ month_key }}">{{ month_title }}</h2>
+  {% if next_key %}<a id="next-month" href="{{ url_for('calendar_view', month=next_key) }}">Siguiente &raquo;</a>{% else %}<span></span>{% endif %}
+</div>
+<table id="calendar-grid">
+  <thead><tr><th>Lun</th><th>Mar</th><th>Mié</th><th>Jue</th><th>Vie</th><th>Sáb</th><th>Dom</th></tr></thead>
+  <tbody>
+  {% for week in weeks %}
+    <tr>
+    {% for d in week %}
+      {% if d %}
+      <td><a id="day-{{ d['iso'] }}" href="{{ url_for('calendar_view', day=d['iso']) }}"
+             class="day{% if d['count'] %} has-activities{% endif %}{% if d['selected'] %} selected{% endif %}"
+             data-count="{{ d['count'] }}">{{ d['num'] }}{% if d['count'] %}<span class="dot" aria-label="Con actividades">●</span>{% endif %}</a></td>
+      {% else %}<td class="blank"></td>{% endif %}
+    {% endfor %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% if selected %}
+<section id="day-details">
+  <h3 id="selected-day-title" data-day="{{ selected.isoformat() }}">Actividades del {{ selected.isoformat() }}</h3>
+  {% if activities %}
+  <ul id="activity-list">{% for a in activities %}<li class="activity">{{ a }}</li>{% endfor %}</ul>
+  {% else %}
+  <p id="no-activities" class="muted">No hay actividades para esta fecha.</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}

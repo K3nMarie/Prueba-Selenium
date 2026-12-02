@@ -1,0 +1,26 @@
+:root { --bg:#f6f7fb; --fg:#1d2433; --card:#fff; --accent:#4f46e5; --muted:#6b7280; --ok:#166534; --okbg:#dcfce7; --err:#991b1b; --errbg:#fee2e2; --line:#e5e7eb; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui, "Segoe UI", sans-serif; background:var(--bg); color:var(--fg); }
+[hidden] { display:none !important; }
+.topbar { display:flex; gap:1rem; align-items:center; padding:.6rem 1rem; background:var(--card); border-bottom:1px solid var(--line); }
+.topbar nav { display:flex; gap:.9rem; flex:1; }
+.topbar a { color:var(--accent); text-decoration:none; font-weight:500; }
+main { max-width:900px; margin:1.5rem auto; padding:0 1rem; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:1rem; margin-bottom:1.2rem; }
+.row { display:flex; flex-wrap:wrap; gap:.8rem; align-items:flex-end; }
+label { display:block; font-size:.85rem; color:var(--muted); margin:.4rem 0 .2rem; }
+input[type=text], input[type=password], textarea { width:100%; padding:.5rem; border:1px solid #cbd5e1; border-radius:6px; font:inherit; }
+button { padding:.5rem .9rem; border:0; border-radius:6px; background:var(--accent); color:#fff; font:inherit; cursor:pointer; }
+form.inline { display:inline; }
+.flash { padding:.6rem .9rem; border-radius:8px; margin-bottom:1rem; } .flash p { margin:.1rem 0; }
+.flash.ok { background:var(--okbg); color:var(--ok); } .flash.error { background:var(--errbg); color:var(--err); }
+.muted { color:var(--muted); } .big { font-size:3rem; font-variant-numeric:tabular-nums; margin:.5rem 0; }
+table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); }
+th, td { padding:.5rem .6rem; border-bottom:1px solid var(--line); text-align:left; }
+.radio { display:inline-block; margin-right:1.2rem; font-size:1rem; color:var(--fg); }
+.month-nav { display:flex; justify-content:space-between; align-items:center; }
+#calendar-grid td { text-align:center; padding:0; width:14.28%; }
+#calendar-grid a.day { display:block; padding:.7rem 0; color:var(--fg); text-decoration:none; }
+#calendar-grid a.day.has-activities { background:#eef2ff; font-weight:700; }
+#calendar-grid a.day.selected { outline:2px solid var(--accent); }
+.dot { color:var(--accent); font-size:.7rem; margin-left:.2rem; }

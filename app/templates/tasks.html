@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Tareas{% endblock %}
+{% block content %}
+<h1 id="page-title">Tareas</h1>
+<form id="task-form" method="post" action="{{ url_for('tasks') }}" novalidate class="card row">
+  <div><label for="task-name">Nombre</label>
+    <input id="task-name" name="name" type="text"></div>
+  <div><label for="task-desc">Descripción</label>
+    <input id="task-desc" name="description" type="text"></div>
+  <div><label for="task-date">Fecha límite (AAAA-MM-DD)</label>
+    <input id="task-date" name="due_date" type="text" value="{{ today }}"></div>
+  <button id="btn-add-task" type="submit">Agregar</button>
+</form>
+
+{% if tasks is not none %}
+  {% if tasks %}
+  <table id="task-table">
+    <thead><tr><th>Nombre</th><th>Descripción</th><th>Fecha</th><th>Estado</th><th>Acciones</th></tr></thead>
+    <tbody>
+    {% for t in tasks %}
+      <tr class="task-row" data-task-id="{{ t['id'] }}" data-status="{{ t['task_status'] }}">
+        <td class="task-name">{{ t['task_name'] }}</td>
+        <td class="task-desc">{{ t['task_description'] }}</td>
+        <td class="task-date">{{ t['due_date'] }}</td>
+        <td class="task-status">{{ t['task_status'] }}</td>
+        <td class="actions">
+          {% if t['task_status'] != 'completada' %}
+          <form method="post" action="{{ url_for('complete_task', task_id=t['id']) }}" class="inline">
+            <button class="btn-complete" type="submit">Completar</button></form>
+          {% endif %}
+          <form method="post" action="{{ url_for('delete_task', task_id=t['id']) }}" class="inline">
+            <button class="btn-delete" type="submit">Eliminar</button></form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p id="tasks-empty" class="muted">Aún no tienes tareas.</p>
+  {% endif %}
+{% endif %}
+{% endblock %}
