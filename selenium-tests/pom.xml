@@ -12,8 +12,11 @@
   <properties>
     <maven.compiler.release>17</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <selenium.version>4.52.0</selenium.version>
+    <selenium.version>4.54.0</selenium.version>
     <junit.version>5.12.2</junit.version>
+    <mymind.headless>false</mymind.headless>
+    <mymind.browser>brave</mymind.browser>
+    <mymind.browserBinary></mymind.browserBinary>
   </properties>
 
   <dependencies>
@@ -38,9 +41,27 @@
         <artifactId>maven-surefire-plugin</artifactId>
         <version>3.5.2</version>
         <configuration>
-          <!-- Los -Dmymind.* de la línea de comandos llegan a las pruebas -->
+          <systemPropertyVariables>
+            <mymind.headless>${mymind.headless}</mymind.headless>
+            <mymind.browser>${mymind.browser}</mymind.browser>
+            <mymind.browserBinary>${mymind.browserBinary}</mymind.browserBinary>
+          </systemPropertyVariables>
           <trimStackTrace>true</trimStackTrace>
         </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-report-plugin</artifactId>
+        <version>3.5.2</version>
+        <executions>
+          <execution>
+            <id>generate-html-report</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>report-only</goal>
+            </goals>
+          </execution>
+        </executions>
       </plugin>
     </plugins>
   </build>

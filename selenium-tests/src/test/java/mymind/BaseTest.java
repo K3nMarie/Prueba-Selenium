@@ -7,13 +7,19 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
+import java.util.Locale;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.TestInfo;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.OutputType;
+import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
@@ -22,10 +28,11 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 /**
- * Base de todas las pruebas: abre/cierra Chrome, deja la base de datos limpia
+ * Base de todas las pruebas: abre/cierra el navegador, deja la base de datos limpia
  * y ofrece utilidades de espera, escritura y navegación.
  *
- * Propiedades (-D): mymind.baseUrl, mymind.user, mymind.pass, mymind.headless
+ * Propiedades (-D): mymind.baseUrl, mymind.user, mymind.pass, mymind.headless,
+ * mymind.browser, mymind.browserBinary
  */
 public abstract class BaseTest {
 
@@ -45,17 +52,60 @@ public abstract class BaseTest {
         control("/__test__/reset"); // BD de datos vacía y sin fallos simulados
 
         ChromeOptions options = new ChromeOptions();
-        if (Boolean.parseBoolean(System.getProperty("mymind.headless", "true"))) {
+        if (Boolean.parseBoolean(System.getProperty("mymind.headless", "false"))) {
             options.addArguments("--headless=new");
         }
         options.addArguments("--window-size=1280,900", "--no-sandbox", "--disable-dev-shm-usage");
+
+        String browser = System.getProperty("mymind.browser", "brave").toLowerCase(Locale.ROOT);
+        if ("brave".equals(browser)) {
+            options.setBinary(findBraveBinary());
+        } else if (!"chrome".equals(browser)) {
+            throw new IllegalArgumentException("Navegador no compatible: " + browser
+                    + ". Usa 'chrome' o 'brave' en mymind.browser.");
+        }
 
         driver = new ChromeDriver(options);
         wait = new WebDriverWait(driver, Duration.ofSeconds(10));
     }
 
+    private static String findBraveBinary() {
+        String configuredPath = System.getProperty("mymind.browserBinary");
+        if (configuredPath != null && !configuredPath.isBlank()) {
+            Path binary = Path.of(configuredPath).toAbsolutePath().normalize();
+            if (Files.isRegularFile(binary)) {
+                return binary.toString();
+            }
+            throw new IllegalStateException("No se encontró Brave en mymind.browserBinary: " + binary);
+        }
+
+        String programFiles = System.getenv("ProgramFiles");
+        String programFilesX86 = System.getenv("ProgramFiles(x86)");
+        String localAppData = System.getenv("LOCALAPPDATA");
+        Path[] candidates = {
+                programFiles == null ? null : Path.of(programFiles, "BraveSoftware", "Brave-Browser",
+                        "Application", "brave.exe"),
+                programFilesX86 == null ? null : Path.of(programFilesX86, "BraveSoftware", "Brave-Browser",
+                        "Application", "brave.exe"),
+                localAppData == null ? null : Path.of(localAppData, "BraveSoftware", "Brave-Browser",
+                        "Application", "brave.exe"),
+                Path.of("/usr/bin/brave-browser"),
+                Path.of("/usr/bin/brave"),
+                Path.of("/opt/brave.com/brave/brave"),
+                Path.of("/Applications/Brave Browser.app/Contents/MacOS/Brave Browser")
+        };
+        for (Path candidate : candidates) {
+            if (candidate != null && Files.isRegularFile(candidate)) {
+                return candidate.toString();
+            }
+        }
+        throw new IllegalStateException("No se encontró Brave. Instálalo en la ruta habitual o "
+                + "indica su ejecutable con -Dmymind.browserBinary=<ruta>.");
+    }
+
     @AfterEach
-    void cerrarNavegador() {
+    void cerrarNavegador(TestInfo testInfo) {
+        capturarPantalla(testInfo);
         try {
             control("/__test__/db-fail/off");
         } catch (RuntimeException ignorada) {
@@ -63,6 +113,23 @@ public abstract class BaseTest {
         }
         if (driver != null) {
             driver.quit();
+        }
+    }
+
+    private void capturarPantalla(TestInfo testInfo) {
+        if (!(driver instanceof TakesScreenshot)) {
+            return;
+        }
+        try {
+            Path carpeta = Path.of("target", "screenshots").toAbsolutePath();
+            Files.createDirectories(carpeta);
+            String clase = testInfo.getTestClass().map(Class::getSimpleName).orElse("Prueba");
+            String metodo = testInfo.getTestMethod().map(method -> method.getName()).orElse("sin_nombre");
+            Path destino = carpeta.resolve(clase + "-" + metodo + ".png");
+            byte[] captura = ((TakesScreenshot) driver).getScreenshotAs(OutputType.BYTES);
+            Files.write(destino, captura);
+        } catch (Exception error) {
+            throw new IllegalStateException("No se pudo guardar la captura automática", error);
         }
     }
 
